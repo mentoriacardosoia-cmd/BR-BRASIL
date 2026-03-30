@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manual Técnico — API de Boletins BRBrasil</title>
+  <style>
+    :root {
+      --azul:      #1a3a5c;
+      --azul2:     #2563a8;
+      --verde:     #1a7a4a;
+      --laranja:   #c45c00;
+      --vermelho:  #b91c1c;
+      --cinza-bg:  #f4f6f9;
+      --cinza-bd:  #d0d7e2;
+      --texto:     #1e2430;
+      --branco:    #ffffff;
+      --code-bg:   #1e2430;
+      --code-fg:   #d4e0f7;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', Arial, sans-serif; background: var(--cinza-bg); color: var(--texto); line-height: 1.7; }
+
+    /* ── HEADER ── */
+    header { background: var(--azul); color: var(--branco); padding: 32px 48px; border-bottom: 5px solid var(--azul2); }
+    header .sup { font-size: 0.8rem; opacity: .7; margin-bottom: 6px; letter-spacing: .06em; text-transform: uppercase; }
+    header h1 { font-size: 1.7rem; font-weight: 800; line-height: 1.25; }
+    header .meta { margin-top: 14px; font-size: 0.88rem; opacity: .85; display: flex; flex-wrap: wrap; gap: 18px; }
+    header .meta span::before { content: '▸ '; }
+
+    /* ── LAYOUT ── */
+    .wrap { display: flex; max-width: 1200px; margin: 0 auto; padding: 0 16px; }
+    nav { width: 240px; flex-shrink: 0; padding: 32px 0 60px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+    nav h3 { font-size: 0.7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--azul2); margin: 20px 0 6px 12px; }
+    nav a { display: block; padding: 5px 12px; font-size: 0.85rem; color: var(--texto); text-decoration: none; border-left: 3px solid transparent; border-radius: 0 4px 4px 0; }
+    nav a:hover, nav a.active { border-color: var(--azul2); color: var(--azul2); background: rgba(37,99,168,.07); }
+    main { flex: 1; padding: 36px 0 80px 40px; min-width: 0; }
+
+    /* ── SEÇÕES ── */
+    section { margin-bottom: 56px; scroll-margin-top: 24px; }
+    h2.st { font-size: 1.3rem; color: var(--azul); border-left: 5px solid var(--azul2); padding-left: 14px; margin-bottom: 20px; }
+    h3.st { font-size: 1.05rem; color: var(--azul2); margin: 28px 0 10px; }
+    h4.st { font-size: 0.95rem; color: var(--azul); margin: 18px 0 8px; }
+    p { margin-bottom: 10px; }
+    ul, ol { margin: 0 0 12px 22px; }
+    li { margin: 4px 0; }
+
+    /* ── CARDS ── */
+    .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px,1fr)); gap: 14px; margin: 16px 0; }
+    .card { background: var(--branco); border: 1px solid var(--cinza-bd); border-radius: 8px; padding: 16px 18px; }
+    .card .label { font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; color: var(--azul2); margin-bottom: 4px; }
+    .card .valor { font-weight: 700; font-size: 1rem; color: var(--azul); }
+    .card .sub { font-size: .8rem; color: #555; margin-top: 2px; }
+
+    /* ── ALERTAS ── */
+    .alerta { border-radius: 8px; padding: 14px 16px; margin: 14px 0; border-left: 5px solid; }
+    .alerta .at { font-weight: 700; margin-bottom: 4px; }
+    .alerta.info    { background: #e8f4fd; border-color: var(--azul2); }
+    .alerta.aviso   { background: #fff8e1; border-color: #f59e0b; }
+    .alerta.perigo  { background: #fdecea; border-color: var(--vermelho); }
+    .alerta.sucesso { background: #e8f5e9; border-color: var(--verde); }
+
+    /* ── CODE ── */
+    pre { background: var(--code-bg); color: var(--code-fg); border-radius: 8px; padding: 18px 20px; overflow-x: auto; font-size: .83rem; line-height: 1.65; margin: 10px 0 18px; }
+    code.il { background: #e8edf5; color: var(--azul); font-size: .85rem; padding: 2px 6px; border-radius: 4px; font-family: monospace; }
+    .hl-kw  { color: #79c0ff; }
+    .hl-ty  { color: #ffa657; }
+    .hl-st  { color: #a5d6ff; }
+    .hl-cm  { color: #8b949e; font-style: italic; }
+    .hl-an  { color: #d2a8ff; }
+    .hl-nu  { color: #f8c555; }
+
+    /* ── ENDPOINTS ── */
+    .ep { background: var(--branco); border: 1px solid var(--cinza-bd); border-radius: 10px; margin-bottom: 20px; overflow: hidden; }
+    .ep-head { display: flex; align-items: center; gap: 12px; padding: 13px 18px; background: var(--azul); color: var(--branco); }
+    .badge { font-size: .72rem; font-weight: 800; padding: 3px 10px; border-radius: 4px; background: #27ae60; letter-spacing: .05em; }
+    .ep-path { font-family: monospace; font-size: .95rem; }
+    .ep-body { padding: 18px; }
+    table { width: 100%; border-collapse: collapse; font-size: .88rem; margin: 10px 0; }
+    th { background: var(--cinza-bg); text-align: left; padding: 8px 10px; border: 1px solid var(--cinza-bd); color: var(--azul); }
+    td { padding: 8px 10px; border: 1px solid var(--cinza-bd); vertical-align: top; }
+    .obrig { color: var(--vermelho); font-weight: 700; font-size: .78rem; }
+
+    /* ── DIAGRAMA ── */
+    .arch { background: var(--branco); border: 1px solid var(--cinza-bd); border-radius: 10px; padding: 28px; text-align: center; }
+    .arow { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; margin: 6px 0; gap: 0; }
+    .abox { padding: 10px 18px; border-radius: 6px; font-size: .82rem; font-weight: 700; min-width: 130px; text-align: center; border: 2px solid; }
+    .abox.cid { background:#dbeafe; border-color:#3b82f6; color:#1e3a8a; }
+    .abox.lec { background:#fef3c7; border-color:#f59e0b; color:#78350f; }
+    .abox.api { background:#d1fae5; border-color:#10b981; color:#064e3b; }
+    .abox.db  { background:#ede9fe; border-color:#7c3aed; color:#3b0764; }
+    .abox.pdf { background:#ffe4e6; border-color:#f43f5e; color:#881337; }
+    .arr { padding: 0 8px; font-size: 1.3rem; color: #888; }
+
+    /* ── CLASSE DOC ── */
+    .cls { background: var(--branco); border: 1px solid var(--cinza-bd); border-radius: 10px; margin-bottom: 18px; overflow: hidden; }
+    .cls-head { background: #0f172a; color: #e2e8f0; padding: 12px 18px; font-family: monospace; font-size: .9rem; }
+    .cls-head .pkg { color: #94a3b8; font-size: .78rem; display: block; margin-bottom: 2px; }
+    .cls-head .cn  { color: #fbbf24; font-weight: 700; }
+    .cls-head .ex  { color: #67e8f9; margin-left: 8px; }
+    .cls-body { padding: 16px 18px; }
+    .fn { margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px dashed var(--cinza-bd); }
+    .fn:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+    .fn-sig { font-family: monospace; font-size: .83rem; background: #f1f5f9; padding: 7px 12px; border-radius: 5px; margin-bottom: 6px; word-break: break-all; }
+    .fn-desc { font-size: .87rem; color: #444; }
+
+    /* ── STATUS BADGE ── */
+    .ok  { display: inline-block; background: #d1fae5; color: #065f46; font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+    .nok { display: inline-block; background: #fdecea; color: #991b1b; font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+    .pen { display: inline-block; background: #fff8e1; color: #78350f; font-size: .75rem; font-weight: 700; padding: 2px 8px; border-radius: 20px; }
+
+    /* ── FLUXO ── */
+    .steps { list-style: none; padding: 0; counter-reset: s; }
+    .steps li { counter-increment: s; display: flex; gap: 14px; background: var(--branco); border: 1px solid var(--cinza-bd); border-radius: 8px; padding: 14px 16px; margin-bottom: 10px; }
+    .steps li::before { content: counter(s); min-width: 30px; height: 30px; background: var(--azul2); color: var(--branco); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: .88rem; flex-shrink: 0; }
+    .steps li .sc strong { display: block; color: var(--azul); margin-bottom: 3px; }
+
+    footer { background: var(--azul); color: rgba(255,255,255,.7); text-align: center; padding: 18px; font-size: .82rem; }
+
+    @media(max-width:768px) { .wrap { flex-direction: column; } nav { width: 100%; height: auto; position: static; } main { padding: 24px 0; } }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="sup">Polícia Rodoviária Federal · DTIC / DIAP / CIA / CGGT · Chamado #2025124379</div>
+  <h1>Manual Técnico — API de Boletins BRBrasil</h1>
+  <div class="meta">
+    <span>Solicitante: Alexandre Tavares</span>
+    <span>Contato: alexandre.tavares@prf.gov.br</span>
+    <span>Área: DTIC · DIAP/CIA/CGGT</span>
+    <span>Versão: 1.0.0-SNAPSHOT</span>
+    <span>Data: 30/03/2026</span>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- NAV -->
+  <nav>
+    <h3>Visão Geral</h3>
+    <a href="#demanda">1. Demanda</a>
+    <a href="#contexto">2. Contexto</a>
+    <a href="#arquitetura">3. Arquitetura</a>
+    <h3>Especificação</h3>
+    <a href="#endpoints">4. Endpoints da API</a>
+    <a href="#modelos">5. Modelos de Dados</a>
+    <a href="#banco">6. Banco de Dados</a>
+    <h3>Implementação</h3>
+    <a href="#classes">7. Classes Principais</a>
+    <a href="#pdf">8. Geração do PDF</a>
+    <a href="#encoding">9. Encoding Informix</a>
+    <h3>Operação</h3>
+    <a href="#config">10. Configuração</a>
+    <a href="#dependencias">11. Dependências</a>
+    <a href="#testes">12. Testes</a>
+    <a href="#pendencias">13. Pendências</a>
+  </nav>
+
+  <main>
+
+    <!-- 1. DEMANDA -->
+    <section id="demanda">
+      <h2 class="st">1. Demanda</h2>
+      <div class="cards">
+        <div class="card"><div class="label">Chamado</div><div class="valor">#2025124379</div></div>
+        <div class="card"><div class="label">Solicitante</div><div class="valor">Alexandre Tavares</div><div class="sub">alexandre.tavares@prf.gov.br</div></div>
+        <div class="card"><div class="label">Localização</div><div class="valor">PRF SEDE</div></div>
+        <div class="card"><div class="label">Área</div><div class="valor">DTIC</div><div class="sub">DIAP/CIA/CGGT</div></div>
+        <div class="card"><div class="label">Tema</div><div class="valor">Integração de Dados</div><div class="sub">Gerenciamento de APIs</div></div>
+        <div class="card"><div class="label">Volume estimado</div><div class="valor">Muito baixo</div><div class="sub">Sem sazonalidade</div></div>
+      </div>
+
+      <h3 class="st">Descrição da Solicitação</h3>
+      <p>Conforme alinhamento com a chefia da DICD e com o SPRS — Serviço de Perícia e Registro de Sinistros, foi solicitado o desenvolvimento e a publicação de uma <strong>API REST para consulta de boletins de acidentes de trânsito</strong> registrados no sistema legado <strong>BR-Brasil</strong>.</p>
+      <p>Atualmente, a consulta é disponibilizada ao cidadão por meio da URL <code class="il">bat.prf.gov.br</code>, onde, mediante a inserção do número da comunicação, do CPF/CNPJ do envolvido e da UF do acidente, é gerado um arquivo PDF do boletim.</p>
+      <p>O objetivo da API é viabilizar o <strong>futuro consumo de serviço ao cidadão</strong> a ser publicado no Portal de Serviços da PRF, substituindo a interface legada de forma controlada e rastreável.</p>
+
+      <div class="alerta info">
+        <div class="at">Tipo de Integração</div>
+        Interna — acesso direto ao banco de dados Informix legado do BR-Brasil via JDBC, sem exposição pública do banco à internet.
+      </div>
+    </section>
+
+    <!-- 2. CONTEXTO -->
+    <section id="contexto">
+      <h2 class="st">2. Contexto do Sistema Legado</h2>
+      <p>O <strong>BR-Brasil</strong> é o sistema legado da PRF para registro de boletins de acidentes de trânsito. Sua interface de consulta pública (<code class="il">bat.prf.gov.br</code>) é uma aplicação Jakarta EE (projeto <code class="il">bat</code>) que acessa diretamente o banco Informix e gera PDFs via JasperReports.</p>
+
+      <h3 class="st">Problemas da Interface Legada</h3>
+      <ul>
+        <li>Tecnologia defasada — Jakarta EE sem suporte ativo, vulnerabilidades conhecidas</li>
+        <li>Acesso direto ao banco exposto à internet — risco de segurança</li>
+        <li>Ausência de API padronizada — impossibilidade de integração com o Portal de Serviços</li>
+        <li>Sem controle de rate limiting, autenticação ou rastreabilidade por consumidor</li>
+      </ul>
+
+      <h3 class="st">Solução Implementada</h3>
+      <p>API REST construída em <strong>Spring Boot 3.2</strong> + <strong>Java 17</strong> que encapsula o acesso ao banco Informix e expõe três endpoints padronizados. A geração de PDF é feita em memória com <strong>OpenPDF</strong>, sem necessidade de templates JasperReports externos.</p>
+    </section>
+
+    <!-- 3. ARQUITETURA -->
+    <section id="arquitetura">
+      <h2 class="st">3. Arquitetura</h2>
+
+      <h3 class="st">Diagrama de Componentes</h3>
+      <div class="arch">
+        <div class="arow">
+          <div class="abox cid">Cidadão<br/><small>Portal PRF</small></div>
+          <div class="arr">→</div>
+          <div class="abox lec">Lecon<br/><small>Sistema de Serviços</small></div>
+          <div class="arr">→</div>
+          <div class="abox api">API Boletins<br/><small>Spring Boot :9090</small></div>
+          <div class="arr">→</div>
+          <div class="abox db">Informix<br/><small>10.0.11.101:49529<br/>brbrasil</small></div>
+        </div>
+        <div style="margin-top:16px;" class="arow">
+          <div style="width:130px;"></div>
+          <div class="arr" style="visibility:hidden;">→</div>
+          <div style="width:130px;"></div>
+          <div class="arr" style="visibility:hidden;">→</div>
+          <div class="abox api" style="opacity:.7;">API Boletins</div>
+          <div class="arr">→</div>
+          <div class="abox pdf">PDF<br/><small>byte[] em memória<br/>OpenPDF</small></div>
+        </div>
+      </div>
+
+      <h3 class="st">Stack Tecnológica</h3>
+      <div class="cards">
+        <div class="card"><div class="label">Runtime</div><div class="valor">Java 17</div><div class="sub">LTS — suporte até 2029</div></div>
+        <div class="card"><div class="label">Framework</div><div class="valor">Spring Boot 3.2.5</div><div class="sub">Jakarta EE 10</div></div>
+        <div class="card"><div class="label">Banco</div><div class="valor">IBM Informix</div><div class="sub">JDBC via ifxjdbc.jar 4.50</div></div>
+        <div class="card"><div class="label">Pool</div><div class="valor">HikariCP</div><div class="sub">Embutido no Spring Boot</div></div>
+        <div class="card"><div class="label">PDF</div><div class="valor">OpenPDF 1.3.30</div><div class="sub">Fork livre do iText 2.x</div></div>
+        <div class="card"><div class="label">Build</div><div class="valor">Maven 3.x</div><div class="sub">spring-boot-maven-plugin</div></div>
+      </div>
+
+      <h3 class="st">Estrutura de Pacotes</h3>
+<pre><span class="hl-cm">api-boletins/src/main/java/br/gov/dprf/brbrasil/api/</span>
+├── <span class="hl-ty">ApiBoletinsApplication.java</span>   <span class="hl-cm">// Ponto de entrada Spring Boot</span>
+├── controller/
+│   └── <span class="hl-ty">BoletimController.java</span>        <span class="hl-cm">// Endpoints REST (@RestController)</span>
+├── service/
+│   └── <span class="hl-ty">BoletimService.java</span>           <span class="hl-cm">// Regras de negócio + geração PDF</span>
+└── model/
+    ├── <span class="hl-ty">OcorrenciaDTO.java</span>            <span class="hl-cm">// Resposta da consulta</span>
+    └── <span class="hl-ty">AutenticacaoResultDTO.java</span>    <span class="hl-cm">// Resposta da autenticação</span></pre>
+    </section>
+
+    <!-- 4. ENDPOINTS -->
+    <section id="endpoints">
+      <h2 class="st">4. Endpoints da API</h2>
+      <p>Base URL: <code class="il">http://&lt;host&gt;:9090/api/boletins</code></p>
+
+      <!-- EP1 -->
+      <div class="ep">
+        <div class="ep-head">
+          <span class="badge">GET</span>
+          <span class="ep-path">/api/boletins/consultar</span>
+        </div>
+        <div class="ep-body">
+          <p>Consulta ocorrências encerradas pelo número de comunicação + documento (CPF ou CNPJ) + UF. Retorna apenas ocorrências com <code class="il">ocostatus = 'S'</code> (encerradas).</p>
+          <h4 class="st">Parâmetros de Query</h4>
+          <table>
+            <tr><th>Parâmetro</th><th>Tipo</th><th>Obrig.</th><th>Descrição</th><th>Exemplo</th></tr>
+            <tr><td><code class="il">numeroComunicacao</code></td><td>int</td><td><span class="obrig">Sim</span></td><td>Número da comunicação (ococomid no banco)</td><td>1807367</td></tr>
+            <tr><td><code class="il">tipoPessoa</code></td><td>string</td><td><span class="obrig">Sim</span></td><td><code class="il">F</code> = Pessoa Física (CPF) | <code class="il">J</code> = Pessoa Jurídica (CNPJ)</td><td>F</td></tr>
+            <tr><td><code class="il">documento</code></td><td>string</td><td><span class="obrig">Sim</span></td><td>CPF (11 dígitos sem máscara) ou CNPJ (14 dígitos sem máscara)</td><td>04789913988</td></tr>
+            <tr><td><code class="il">uf</code></td><td>string</td><td><span class="obrig">Sim</span></td><td>Sigla da UF onde ocorreu o acidente</td><td>PR</td></tr>
+          </table>
+          <h4 class="st">Respostas</h4>
+          <table>
+            <tr><th>HTTP</th><th>Situação</th><th>Body</th></tr>
+            <tr><td><span class="ok">200</span></td><td>Ocorrência(s) encontrada(s)</td><td>Array de <code class="il">OcorrenciaDTO</code></td></tr>
+            <tr><td><span class="nok">400</span></td><td>tipoPessoa inválido (não é F nem J)</td><td><code class="il">{"erro": "..."}</code></td></tr>
+            <tr><td><span class="nok">404</span></td><td>Nenhuma ocorrência encerrada encontrada</td><td><code class="il">{"erro": "..."}</code></td></tr>
+          </table>
+          <h4 class="st">Exemplo de Resposta 200</h4>
+<pre>[
+  {
+    <span class="hl-st">"ocoid"</span>: <span class="hl-nu">1</span>,
+    <span class="hl-st">"ococomid"</span>: <span class="hl-nu">1807367</span>,
+    <span class="hl-st">"dataOcorrencia"</span>: <span class="hl-st">"2014-11-22T09:35:00"</span>,
+    <span class="hl-st">"status"</span>: <span class="hl-st">"S"</span>
+  }
+]</pre>
+        </div>
+      </div>
+
+      <!-- EP2 -->
+      <div class="ep">
+        <div class="ep-head">
+          <span class="badge">GET</span>
+          <span class="ep-path">/api/boletins/consultar/{ocoid}/pdf</span>
+        </div>
+        <div class="ep-body">
+          <p>Gera o boletim de acidente em PDF para o <code class="il">ocoid</code> informado. O PDF é gerado em memória, um número de controle único de 16 caracteres é gerado e persistido na tabela <code class="il">autenticacao</code>. O PDF é retornado como <code class="il">byte[]</code> no body da resposta.</p>
+          <h4 class="st">Parâmetros de Path</h4>
+          <table>
+            <tr><th>Parâmetro</th><th>Tipo</th><th>Descrição</th></tr>
+            <tr><td><code class="il">ocoid</code></td><td>int</td><td>ID interno da ocorrência — obtido na resposta do endpoint de consulta</td></tr>
+          </table>
+          <h4 class="st">Respostas</h4>
+          <table>
+            <tr><th>HTTP</th><th>Situação</th><th>Headers relevantes</th></tr>
+            <tr><td><span class="ok">200</span></td><td>PDF gerado com sucesso</td><td><code class="il">Content-Type: application/pdf</code><br/><code class="il">X-Numero-Controle: &lt;16 chars&gt;</code><br/><code class="il">Content-Disposition: attachment; filename="boletim-{ocoid}.pdf"</code></td></tr>
+            <tr><td><span class="nok">404</span></td><td>ocoid não encontrado no banco</td><td>—</td></tr>
+          </table>
+          <div class="alerta aviso">
+            <div class="at">Header X-Aviso</div>
+            Se o usuário do banco não possuir permissão de <code class="il">INSERT</code> na tabela <code class="il">autenticacao</code>, o PDF ainda é retornado, mas o header <code class="il">X-Aviso</code> é adicionado informando que o registro de autenticidade não foi persistido.
+          </div>
+        </div>
+      </div>
+
+      <!-- EP3 -->
+      <div class="ep">
+        <div class="ep-head">
+          <span class="badge">GET</span>
+          <span class="ep-path">/api/boletins/autenticar</span>
+        </div>
+        <div class="ep-body">
+          <p>Verifica a autenticidade de um boletim emitido. Consulta a tabela <code class="il">autenticacao</code> pelo número da ocorrência e número de controle impresso no rodapé do PDF.</p>
+          <h4 class="st">Parâmetros de Query</h4>
+          <table>
+            <tr><th>Parâmetro</th><th>Tipo</th><th>Obrig.</th><th>Descrição</th></tr>
+            <tr><td><code class="il">numeroOcorrencia</code></td><td>int</td><td><span class="obrig">Sim</span></td><td>Número da ocorrência (ocoid) impresso no PDF</td></tr>
+            <tr><td><code class="il">numeroControle</code></td><td>string</td><td><span class="obrig">Sim</span></td><td>Código de controle único de 16 caracteres impresso no rodapé</td></tr>
+          </table>
+          <h4 class="st">Respostas</h4>
+          <table>
+            <tr><th>HTTP</th><th>Situação</th></tr>
+            <tr><td><span class="ok">200</span></td><td>Documento autêntico — <code class="il">autenticado: true</code></td></tr>
+            <tr><td><span class="nok">404</span></td><td>Controle não encontrado — <code class="il">autenticado: false</code></td></tr>
+          </table>
+          <h4 class="st">Exemplo de Resposta 200</h4>
+<pre>{
+  <span class="hl-st">"autenticado"</span>: <span class="hl-kw">true</span>,
+  <span class="hl-st">"numeroOcorrencia"</span>: <span class="hl-nu">931118</span>,
+  <span class="hl-st">"numeroControle"</span>: <span class="hl-st">"1284bbb46e37ecbc"</span>,
+  <span class="hl-st">"dataExpedicao"</span>: <span class="hl-st">"2011-07-01T11:15:49"</span>,
+  <span class="hl-st">"mensagem"</span>: <span class="hl-st">"Documento autentico."</span>
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. MODELOS -->
+    <section id="modelos">
+      <h2 class="st">5. Modelos de Dados</h2>
+
+      <h3 class="st">OcorrenciaDTO</h3>
+      <table>
+        <tr><th>Campo</th><th>Tipo Java</th><th>Descrição</th><th>Coluna Informix</th></tr>
+        <tr><td><code class="il">ocoid</code></td><td>int</td><td>ID interno da ocorrência — chave para geração do PDF</td><td>ocorrencia.ocoid</td></tr>
+        <tr><td><code class="il">ococomid</code></td><td>int</td><td>Número de comunicação</td><td>ocorrencia.ococomid</td></tr>
+        <tr><td><code class="il">dataOcorrencia</code></td><td>LocalDateTime</td><td>Data e hora do acidente</td><td>ocorrencia.ocodataocorrencia</td></tr>
+        <tr><td><code class="il">status</code></td><td>String</td><td>Sempre "S" (encerrada) nas respostas</td><td>ocorrencia.ocostatus</td></tr>
+      </table>
+
+      <h3 class="st">AutenticacaoResultDTO</h3>
+      <table>
+        <tr><th>Campo</th><th>Tipo Java</th><th>Descrição</th></tr>
+        <tr><td><code class="il">autenticado</code></td><td>boolean</td><td>true = documento autêntico | false = não encontrado/adulterado</td></tr>
+        <tr><td><code class="il">numeroOcorrencia</code></td><td>Integer</td><td>ocoid — null quando não autenticado</td></tr>
+        <tr><td><code class="il">numeroControle</code></td><td>String</td><td>Controle de 16 chars — null quando não autenticado</td></tr>
+        <tr><td><code class="il">dataExpedicao</code></td><td>LocalDateTime</td><td>Data/hora da emissão original — null quando não autenticado</td></tr>
+        <tr><td><code class="il">mensagem</code></td><td>String</td><td>Mensagem descritiva do resultado</td></tr>
+      </table>
+    </section>
+
+    <!-- 6. BANCO -->
+    <section id="banco">
+      <h2 class="st">6. Banco de Dados Informix</h2>
+
+      <div class="cards">
+        <div class="card"><div class="label">Host</div><div class="valor">10.0.11.101</div></div>
+        <div class="card"><div class="label">Porta</div><div class="valor">49529</div></div>
+        <div class="card"><div class="label">Database</div><div class="valor">brbrasil</div></div>
+        <div class="card"><div class="label">INFORMIXSERVER</div><div class="valor">idsprd2_tcp</div></div>
+        <div class="card"><div class="label">Usuário (homolog)</div><div class="valor">diego.sa.prestador</div><div class="sub">Permissão: somente SELECT</div></div>
+      </div>
+
+      <div class="alerta info" style="margin-top:16px;">
+        <div class="at">Lock Mode obrigatório</div>
+        O Informix do BR-Brasil exige <code class="il">SET LOCK MODE TO WAIT 100</code> antes das queries, configurado via <code class="il">spring.datasource.hikari.connection-init-sql</code>. Sem isso, queries em tabelas com locks causam erro imediato.
+      </div>
+
+      <h3 class="st">Tabelas Consultadas</h3>
+      <table>
+        <tr><th>Tabela</th><th>Uso</th><th>Colunas principais</th></tr>
+        <tr><td><code class="il">ocorrencia</code></td><td>Dados principais do acidente</td><td>ocoid, ococomid, ocodataocorrencia, ocostatus, oconarrativa, ocolocal</td></tr>
+        <tr><td><code class="il">ocorrenciapessoa</code></td><td>Vínculo ocorrência ↔ pessoa</td><td>opeocoid (FK→ocoid), opepesid (FK→pesid)</td></tr>
+        <tr><td><code class="il">pessoa</code></td><td>Dados do envolvido PF</td><td>pesid, pesnome, pescpf</td></tr>
+        <tr><td><code class="il">ocorrenciaveiculo</code></td><td>Vínculo ocorrência ↔ veículo</td><td>ocvocoid (FK→ocoid), ocvveiid (FK→veiid)</td></tr>
+        <tr><td><code class="il">veiculo</code></td><td>Dados do veículo</td><td>veiid, veiproprietario (FK→pejid)</td></tr>
+        <tr><td><code class="il">pessoajuridica</code></td><td>Dados do envolvido PJ</td><td>pejid, pejcnpj</td></tr>
+        <tr><td><code class="il">localbr</code></td><td>Localização do acidente</td><td>lbrid, lbruf</td></tr>
+        <tr><td><code class="il">autenticacao</code></td><td>Registro de autenticidade dos PDFs</td><td>autid (serial), autocoid, autcontrole, autdataexpedicao, autrelatorio</td></tr>
+      </table>
+
+      <h3 class="st">Query — Consulta por CPF (Pessoa Física)</h3>
+<pre><span class="hl-kw">SELECT DISTINCT</span> ocoid, ococomid, ocodataocorrencia, ocostatus
+<span class="hl-kw">FROM</span> ocorrencia
+  <span class="hl-kw">INNER JOIN</span> ocorrenciapessoa <span class="hl-kw">ON</span> ocoid  = opeocoid
+  <span class="hl-kw">INNER JOIN</span> pessoa           <span class="hl-kw">ON</span> pesid  = opepesid
+  <span class="hl-kw">INNER JOIN</span> localbr          <span class="hl-kw">ON</span> lbrid  = ocolocal
+<span class="hl-kw">WHERE</span> (ocostatus = <span class="hl-st">'S'</span> <span class="hl-kw">OR</span> ocostatus = <span class="hl-st">'A'</span> <span class="hl-kw">OR</span> ocostatus = <span class="hl-st">'N'</span>)
+  <span class="hl-kw">AND</span> ococomid = <span class="hl-nu">?</span>   <span class="hl-cm">-- numeroComunicacao</span>
+  <span class="hl-kw">AND</span> lbruf    = <span class="hl-nu">?</span>   <span class="hl-cm">-- uf</span>
+  <span class="hl-kw">AND</span> pescpf   = <span class="hl-nu">?</span>   <span class="hl-cm">-- documento (CPF)</span></pre>
+
+      <h3 class="st">Query — Consulta por CNPJ (Pessoa Jurídica)</h3>
+<pre><span class="hl-kw">SELECT DISTINCT</span> ocoid, ococomid, ocodataocorrencia, ocostatus
+<span class="hl-kw">FROM</span> ocorrencia
+  <span class="hl-kw">INNER JOIN</span> ocorrenciaveiculo <span class="hl-kw">ON</span> ocoid           = ocvocoid
+  <span class="hl-kw">INNER JOIN</span> veiculo           <span class="hl-kw">ON</span> veiid           = ocvveiid
+  <span class="hl-kw">INNER JOIN</span> pessoajuridica    <span class="hl-kw">ON</span> veiproprietario = pejid
+  <span class="hl-kw">INNER JOIN</span> localbr           <span class="hl-kw">ON</span> lbrid           = ocolocal
+<span class="hl-kw">WHERE</span> (ocostatus = <span class="hl-st">'S'</span> <span class="hl-kw">OR</span> ocostatus = <span class="hl-st">'A'</span> <span class="hl-kw">OR</span> ocostatus = <span class="hl-st">'N'</span>)
+  <span class="hl-kw">AND</span> ococomid = <span class="hl-nu">?</span>   <span class="hl-cm">-- numeroComunicacao</span>
+  <span class="hl-kw">AND</span> lbruf    = <span class="hl-nu">?</span>   <span class="hl-cm">-- uf</span>
+  <span class="hl-kw">AND</span> pejcnpj  = <span class="hl-nu">?</span>   <span class="hl-cm">-- documento (CNPJ)</span></pre>
+
+      <div class="alerta aviso">
+        <div class="at">Filtro pós-query</div>
+        O WHERE inclui os três status (S, A, N) porque o índice do Informix cobre essa condição. O filtro para expor somente ocorrências encerradas (<code class="il">status = 'S'</code>) é aplicado na camada Java, após a execução da query, via <code class="il">.stream().filter(o -> "S".equals(o.getStatus()))</code>.
+      </div>
+    </section>
+
+    <!-- 7. CLASSES -->
+    <section id="classes">
+      <h2 class="st">7. Classes Principais</h2>
+
+      <!-- BoletimController -->
+      <div class="cls">
+        <div class="cls-head">
+          <span class="pkg">br.gov.dprf.brbrasil.api.controller</span>
+          <span class="cn">BoletimController</span>
+          <span class="ex">@RestController · @RequestMapping("/api/boletins")</span>
+        </div>
+        <div class="cls-body">
+          <p>Camada de apresentação REST. Recebe as requisições HTTP, delega ao <code class="il">BoletimService</code> e monta as respostas com os headers e status codes corretos. Não contém lógica de negócio.</p>
+
+          <div class="fn">
+            <div class="fn-sig">ResponseEntity&lt;?&gt; consultar(int numeroComunicacao, String tipoPessoa, String documento, String uf)</div>
+            <div class="fn-desc">
+              Mapeado em <code class="il">GET /consultar</code>. Valida o <code class="il">tipoPessoa</code> (deve ser "F" ou "J") e delega para <code class="il">service.consultarPorCpf()</code> ou <code class="il">service.consultarPorCnpj()</code>. Retorna 400 para tipo inválido e 404 para resultado vazio.
+            </div>
+          </div>
+
+          <div class="fn">
+            <div class="fn-sig">ResponseEntity&lt;byte[]&gt; gerarPdf(int ocoid)</div>
+            <div class="fn-desc">
+              Mapeado em <code class="il">GET /consultar/{ocoid}/pdf</code>. Invoca <code class="il">service.gerarPdf()</code> e monta a resposta com headers <code class="il">Content-Type: application/pdf</code>, <code class="il">Content-Disposition</code> e <code class="il">X-Numero-Controle</code>. Se o registro não foi persistido no banco, adiciona o header <code class="il">X-Aviso</code>.
+            </div>
+          </div>
+
+          <div class="fn">
+            <div class="fn-sig">ResponseEntity&lt;AutenticacaoResultDTO&gt; autenticar(int numeroOcorrencia, String numeroControle)</div>
+            <div class="fn-desc">
+              Mapeado em <code class="il">GET /autenticar</code>. Delega para <code class="il">service.autenticar()</code>. Retorna 200 quando autenticado e 404 quando não encontrado.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- BoletimService -->
+      <div class="cls">
+        <div class="cls-head">
+          <span class="pkg">br.gov.dprf.brbrasil.api.service</span>
+          <span class="cn">BoletimService</span>
+          <span class="ex">@Service</span>
+        </div>
+        <div class="cls-body">
+          <p>Camada de negócio. Contém toda a lógica: consultas JDBC ao Informix, geração do PDF em memória com OpenPDF e persistência do registro de autenticidade.</p>
+
+          <div class="fn">
+            <div class="fn-sig">List&lt;OcorrenciaDTO&gt; consultarPorCpf(int numeroComunicacao, String cpf, String uf)</div>
+            <div class="fn-desc">Executa a query de pessoa física com <code class="il">PreparedStatement</code> (proteção contra SQL Injection). Usa <code class="il">SELECT DISTINCT</code> para evitar duplicatas quando a mesma pessoa está vinculada em múltiplos papéis na ocorrência.</div>
+          </div>
+
+          <div class="fn">
+            <div class="fn-sig">List&lt;OcorrenciaDTO&gt; consultarPorCnpj(int numeroComunicacao, String cnpj, String uf)</div>
+            <div class="fn-desc">Análogo ao CPF, mas percorre o caminho <code class="il">ocorrencia → ocorrenciaveiculo → veiculo → pessoajuridica</code> para localizar pelo CNPJ do proprietário do veículo.</div>
+          </div>
+
+          <div class="fn">
+            <div class="fn-sig">PdfResult gerarPdf(int ocoid)</div>
+            <div class="fn-desc">
+              Orquestra a geração completa do PDF:
+              <ol style="margin: 6px 0 0 18px;">
+                <li>Busca dados da ocorrência (ocoid, comunicação, data, status, narrativa, UF)</li>
+                <li>Busca pessoas envolvidas com CPF não nulo e não em branco (<code class="il">DISTINCT</code>)</li>
+                <li>Gera o número de controle único (UUID hex de 16 chars)</li>
+                <li>Chama <code class="il">montarPdf()</code> para produzir o <code class="il">byte[]</code></li>
+                <li>Tenta persistir o registro em <code class="il">autenticacao</code> — captura exceção silenciosamente se sem permissão</li>
+                <li>Retorna <code class="il">PdfResult(bytes, controle, semPersistencia)</code></li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="fn">
+            <div class="fn-sig">AutenticacaoResultDTO autenticar(int numeroOcorrencia, String numeroControle)</div>
+            <div class="fn-desc">Consulta <code class="il">autenticacao WHERE autocoid = ? AND autcontrole = ?</code>. Trata a coluna <code class="il">autdataexpedicao</code> buscando tanto em minúsculo quanto maiúsculo (compatibilidade com driver Informix que retorna metadados em minúsculas).</div>
+          </div>
+
+          <div class="fn">
+            <div class="fn-sig">private String gerarNumeroControle()</div>
+            <div class="fn-desc">Gera um UUID v4, remove os hífens, extrai os primeiros 16 caracteres e converte para maiúsculo. Exemplo: <code class="il">FCB933DDE17844FE</code>.</div>
+          </div>
+
+          <div class="fn">
+            <div class="fn-sig">private Object col(Map&lt;String,Object&gt; row, String name)</div>
+            <div class="fn-desc">Adaptador para compatibilidade de case: o driver JDBC do Informix retorna nomes de colunas em minúsculo no <code class="il">Map</code>, enquanto o código pode referenciar em maiúsculo. Tenta a chave como informada e, se null, tenta em minúsculo.</div>
+          </div>
+
+          <div class="fn">
+            <div class="fn-sig">private String colStr(Map&lt;String,Object&gt; row, String name)</div>
+            <div class="fn-desc">Especialização de <code class="il">col()</code> para colunas de texto. O Informix retorna colunas do tipo <code class="il">TEXT</code> (como <code class="il">oconarrativa</code>) como <code class="il">byte[]</code> ao invés de <code class="il">String</code>. Converte explicitamente usando <code class="il">UTF-8</code> para preservar acentuação.</div>
+          </div>
+
+          <div class="fn">
+            <div class="fn-sig">private byte[] montarPdf(Map oco, List pessoas, String controle, LocalDateTime expedicao)</div>
+            <div class="fn-desc">Monta o documento PDF com OpenPDF em memória (<code class="il">ByteArrayOutputStream</code>). Seções: cabeçalho PRF, dados da ocorrência, narrativa (quando presente), pessoas envolvidas com CPF mascarado, rodapé com número de controle e data de expedição.</div>
+          </div>
+
+          <div class="fn">
+            <div class="fn-sig">private String mascaraCpf(String cpf)</div>
+            <div class="fn-desc">Formata CPF de 11 dígitos no padrão <code class="il">###.###.###-##</code> para exibição no PDF.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DTOs -->
+      <div class="cls">
+        <div class="cls-head">
+          <span class="pkg">br.gov.dprf.brbrasil.api.model</span>
+          <span class="cn">OcorrenciaDTO</span>
+        </div>
+        <div class="cls-body">
+          <p>POJO de resposta da consulta. Campos: <code class="il">ocoid</code>, <code class="il">ococomid</code>, <code class="il">dataOcorrencia</code> (LocalDateTime), <code class="il">status</code> (String). Serializado automaticamente para JSON pelo Jackson do Spring Boot.</p>
+        </div>
+      </div>
+
+      <div class="cls">
+        <div class="cls-head">
+          <span class="pkg">br.gov.dprf.brbrasil.api.model</span>
+          <span class="cn">AutenticacaoResultDTO</span>
+        </div>
+        <div class="cls-body">
+          <p>POJO de resposta da autenticação. Possui dois factory methods estáticos: <code class="il">AutenticacaoResultDTO.autenticado(ocoid, controle, data)</code> e <code class="il">AutenticacaoResultDTO.invalido()</code> — eliminando a necessidade de if/else no controller.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. PDF -->
+    <section id="pdf">
+      <h2 class="st">8. Geração do PDF — Fluxo Detalhado</h2>
+
+      <ul class="steps">
+        <li>
+          <div class="sc"><strong>Receber requisição GET /consultar/{ocoid}/pdf</strong>
+          O controller extrai o <code class="il">ocoid</code> do path e chama <code class="il">service.gerarPdf(ocoid)</code>.</div>
+        </li>
+        <li>
+          <div class="sc"><strong>Buscar dados da ocorrência</strong>
+          Query JDBC: <code class="il">SELECT o.ocoid, o.ococomid, o.ocodataocorrencia, o.ocostatus, o.oconarrativa, l.lbruf FROM ocorrencia o INNER JOIN localbr l ON l.lbrid = o.ocolocal WHERE o.ocoid = ?</code>. Se não encontrar registro, retorna <code class="il">null</code> → controller responde 404.</div>
+        </li>
+        <li>
+          <div class="sc"><strong>Buscar pessoas envolvidas</strong>
+          Query com <code class="il">SELECT DISTINCT</code> filtrando CPFs não nulos e não em branco via <code class="il">TRIM(p.pescpf) != ''</code>, evitando duplicatas e linhas inválidas.</div>
+        </li>
+        <li>
+          <div class="sc"><strong>Gerar número de controle único</strong>
+          <code class="il">UUID.randomUUID().toString().replace("-","").substring(0,16).toUpperCase()</code> — 16 caracteres hexadecimais aleatórios.</div>
+        </li>
+        <li>
+          <div class="sc"><strong>Montar PDF em memória (OpenPDF)</strong>
+          <code class="il">Document doc = new Document(PageSize.A4, 40, 40, 60, 60)</code> gravado em <code class="il">ByteArrayOutputStream</code>. Seções: cabeçalho, dados da ocorrência, narrativa, pessoas, rodapé de autenticidade.</div>
+        </li>
+        <li>
+          <div class="sc"><strong>Persistir autenticidade</strong>
+          <code class="il">INSERT INTO autenticacao (autocoid, autcontrole, autdataexpedicao) VALUES (?,?,?)</code>. Encapsulado em try/catch — se falhar (ex: sem permissão de escrita), seta <code class="il">semPersistencia = true</code> e registra WARN no log sem interromper o fluxo.</div>
+        </li>
+        <li>
+          <div class="sc"><strong>Retornar PDF ao cliente</strong>
+          <code class="il">ResponseEntity&lt;byte[]&gt;</code> com <code class="il">Content-Type: application/pdf</code>, <code class="il">X-Numero-Controle</code> e (quando sem persistência) <code class="il">X-Aviso</code>.</div>
+        </li>
+      </ul>
+
+      <h3 class="st">Estrutura do PDF gerado</h3>
+      <table>
+        <tr><th>Seção</th><th>Fonte</th><th>Conteúdo</th></tr>
+        <tr><td>Cabeçalho</td><td>Fixo</td><td>POLICIA RODOVIARIA FEDERAL · BOLETIM DE ACIDENTE DE TRANSITO - BR-BRASIL</td></tr>
+        <tr><td>Dados da Ocorrência</td><td>Tabela <code class="il">ocorrencia</code> + <code class="il">localbr</code></td><td>Número, comunicação, data/hora, UF, status traduzido</td></tr>
+        <tr><td>Narrativa</td><td><code class="il">ocorrencia.oconarrativa</code> (TEXT)</td><td>Texto livre — exibido somente se não nulo/em branco</td></tr>
+        <tr><td>Pessoas Envolvidas</td><td>Tabela <code class="il">pessoa</code> via <code class="il">ocorrenciapessoa</code></td><td>Nome + CPF mascarado (###.###.###-##)</td></tr>
+        <tr><td>Rodapé de Autenticidade</td><td>Gerado pela API</td><td>Número de controle (16 chars) + data de expedição + texto institucional</td></tr>
+      </table>
+    </section>
+
+    <!-- 9. ENCODING -->
+    <section id="encoding">
+      <h2 class="st">9. Tratamento de Encoding do Informix</h2>
+
+      <p>O driver JDBC do Informix (<code class="il">ifxjdbc.jar 4.50</code>) apresenta dois comportamentos específicos que exigiram tratamento explícito:</p>
+
+      <h3 class="st">Problema 1 — Colunas TEXT retornadas como byte[]</h3>
+      <p>Colunas do tipo <code class="il">TEXT</code> no Informix (como <code class="il">oconarrativa</code>) são retornadas pelo driver JDBC como <code class="il">byte[]</code> ao invés de <code class="il">String</code>. O cast direto <code class="il">(String) row.get("oconarrativa")</code> lança <code class="il">ClassCastException</code>.</p>
+      <p><strong>Solução — método <code class="il">colStr()</code>:</strong></p>
+<pre><span class="hl-kw">private</span> <span class="hl-ty">String</span> colStr(<span class="hl-ty">Map</span>&lt;<span class="hl-ty">String</span>, <span class="hl-ty">Object</span>&gt; row, <span class="hl-ty">String</span> name) {
+    <span class="hl-ty">Object</span> v = col(row, name);
+    <span class="hl-kw">if</span> (v == <span class="hl-kw">null</span>) <span class="hl-kw">return null</span>;
+    <span class="hl-kw">if</span> (v <span class="hl-kw">instanceof byte</span>[] b)
+        <span class="hl-kw">return new</span> <span class="hl-ty">String</span>(b, <span class="hl-ty">StandardCharsets</span>.UTF_8).trim(); <span class="hl-cm">// ← UTF-8</span>
+    <span class="hl-kw">return</span> v.toString().trim();
+}</pre>
+
+      <h3 class="st">Problema 2 — Encoding UTF-8 dos bytes</h3>
+      <p>Os bytes do campo <code class="il">oconarrativa</code> estão codificados em <strong>UTF-8</strong> no banco. Se convertidos com <code class="il">ISO-8859-1</code> (Latin-1), cada caractere acentuado (2 bytes em UTF-8) era representado como dois caracteres Latin-1, gerando a corrupção visível:</p>
+      <table>
+        <tr><th>Caractere correto</th><th>UTF-8 (bytes)</th><th>Lido como ISO-8859-1</th></tr>
+        <tr><td>ç</td><td>0xC3 0xA7</td><td>Ã§ ❌</td></tr>
+        <tr><td>ã</td><td>0xC3 0xA3</td><td>Ã£ ❌</td></tr>
+        <tr><td>â</td><td>0xC3 0xA2</td><td>Ã¢ ❌</td></tr>
+        <tr><td>í</td><td>0xC3 0xAD</td><td>Ã- ❌</td></tr>
+        <tr><td>ó</td><td>0xC3 0xB3</td><td>Ã³ ❌</td></tr>
+      </table>
+      <p>A solução foi usar explicitamente <code class="il">StandardCharsets.UTF_8</code> na conversão <code class="il">byte[] → String</code>.</p>
+
+      <h3 class="st">Problema 3 — Nomes de colunas em minúsculo</h3>
+      <p>O driver retorna o <code class="il">Map</code> do <code class="il">queryForList()</code> com chaves em minúsculo (<code class="il">"ocoid"</code>, <code class="il">"lbruf"</code>), enquanto referências legadas usavam maiúsculo. O método <code class="il">col()</code> abstrai essa diferença tentando ambos os cases.</p>
+
+      <h3 class="st">Problema 4 — Connection.isValid() não implementado</h3>
+      <p>O driver <code class="il">ifxjdbc 4.50</code> não implementa o método <code class="il">Connection.isValid(int timeout)</code> da interface JDBC 4. O HikariCP usa esse método para validar conexões do pool, causando <code class="il">AbstractMethodError</code> na primeira query.</p>
+      <p><strong>Solução:</strong> configurar uma query de validação explícita via <code class="il">spring.datasource.hikari.connection-test-query</code>:</p>
+<pre>spring.datasource.hikari.connection-test-query=<span class="hl-st">SELECT FIRST 1 tabid FROM systables</span></pre>
+    </section>
+
+    <!-- 10. CONFIG -->
+    <section id="config">
+      <h2 class="st">10. Configuração</h2>
+
+      <h3 class="st">application.properties</h3>
+<pre><span class="hl-cm"># Conexão Informix</span>
+spring.datasource.url=<span class="hl-st">jdbc:informix-sqli://10.0.11.101:49529/brbrasil:INFORMIXSERVER=idsprd2_tcp</span>
+spring.datasource.driver-class-name=<span class="hl-st">com.informix.jdbc.IfxDriver</span>
+spring.datasource.username=<span class="hl-st">diego.sa.prestador</span>
+spring.datasource.password=<span class="hl-st">[SENHA]</span>
+
+<span class="hl-cm"># HikariCP — adaptações para driver Informix legado</span>
+spring.datasource.hikari.connection-init-sql=<span class="hl-st">SET LOCK MODE TO WAIT 100</span>
+spring.datasource.hikari.connection-test-query=<span class="hl-st">SELECT FIRST 1 tabid FROM systables</span>
+spring.datasource.hikari.connection-timeout=<span class="hl-nu">30000</span>
+
+<span class="hl-cm"># Não executar scripts SQL de inicialização (banco é legado)</span>
+spring.sql.init.mode=<span class="hl-st">never</span>
+
+<span class="hl-cm"># Porta da API</span>
+server.port=<span class="hl-nu">9090</span></pre>
+
+      <h3 class="st">Instalação do driver Informix no Maven local</h3>
+      <p>O <code class="il">ifxjdbc.jar</code> não está disponível no Maven Central. Deve ser instalado manualmente a partir do jar presente no projeto legado (<code class="il">bat/WebContent/WEB-INF/lib/ifxjdbc.jar</code>):</p>
+<pre>mvn install:install-file \
+  -Dfile=bat/WebContent/WEB-INF/lib/ifxjdbc.jar \
+  -DgroupId=com.ibm.informix \
+  -DartifactId=jdbc \
+  -Dversion=4.50 \
+  -Dpackaging=jar</pre>
+
+      <h3 class="st">Iniciar a aplicação</h3>
+<pre>cd api-boletins
+mvn spring-boot:run</pre>
+      <p>A API fica disponível em <code class="il">http://localhost:9090</code>.</p>
+    </section>
+
+    <!-- 11. DEPENDÊNCIAS -->
+    <section id="dependencias">
+      <h2 class="st">11. Dependências (pom.xml)</h2>
+      <table>
+        <tr><th>Artefato</th><th>Versão</th><th>Finalidade</th></tr>
+        <tr><td><code class="il">spring-boot-starter-web</code></td><td>3.2.5</td><td>API REST, Tomcat embutido, Jackson</td></tr>
+        <tr><td><code class="il">spring-boot-starter-jdbc</code></td><td>3.2.5</td><td>JdbcTemplate + HikariCP</td></tr>
+        <tr><td><code class="il">com.ibm.informix:jdbc</code></td><td>4.50</td><td>Driver JDBC do Informix (instalado localmente)</td></tr>
+        <tr><td><code class="il">com.github.librepdf:openpdf</code></td><td>1.3.30</td><td>Geração de PDF em memória (fork livre do iText)</td></tr>
+      </table>
+    </section>
+
+    <!-- 12. TESTES -->
+    <section id="testes">
+      <h2 class="st">12. Testes — Resultados Verificados</h2>
+
+      <div class="alerta sucesso">
+        <div class="at">7/7 cenários validados contra o Informix de homologação</div>
+      </div>
+
+      <table>
+        <tr><th>#</th><th>Cenário</th><th>HTTP</th><th>Status</th></tr>
+        <tr><td>1</td><td>Consulta CPF real — 04789913988 / PR / 1807367</td><td>200</td><td><span class="ok">✅ PASS</span></td></tr>
+        <tr><td>2</td><td>Consulta CPF inexistente</td><td>404</td><td><span class="ok">✅ PASS</span></td></tr>
+        <tr><td>3</td><td>tipoPessoa inválido ("X")</td><td>400</td><td><span class="ok">✅ PASS</span></td></tr>
+        <tr><td>4</td><td>Gerar PDF — ocoid=1 (~10 KB)</td><td>200</td><td><span class="ok">✅ PASS</span></td></tr>
+        <tr><td>5</td><td>Autenticar controle existente no banco</td><td>200</td><td><span class="ok">✅ PASS</span></td></tr>
+        <tr><td>6</td><td>Autenticar controle falso/adulterado</td><td>404</td><td><span class="ok">✅ PASS</span></td></tr>
+        <tr><td>7</td><td>PDF para ocoid inexistente</td><td>404</td><td><span class="ok">✅ PASS</span></td></tr>
+      </table>
+
+      <h3 class="st">CPFs verificados para geração de PDF</h3>
+      <table>
+        <tr><th>CPF</th><th>Nome</th><th>Comunicação</th><th>UF</th><th>ocoid</th></tr>
+        <tr><td>047.899.139-88</td><td>FABIO MOREIRA DE OLIVEIRA</td><td>1807367</td><td>PR</td><td>1</td></tr>
+        <tr><td>236.407.589-00</td><td>ANTONIO PEREIRA</td><td>1807367</td><td>PR</td><td>1</td></tr>
+        <tr><td>380.774.263-87</td><td>MARIA DA CONCEIÇÃO MARREIRA DA SILVA</td><td>1972292</td><td>PA</td><td>83426886</td></tr>
+        <tr><td>326.949.039-91</td><td>José Carmo da Silva</td><td>243989</td><td>SC</td><td>221176</td></tr>
+        <tr><td>121.708.443-68</td><td>FRANCISCO BELEM DE FIGUEIREDO</td><td>58501</td><td>PE</td><td>55765</td></tr>
+        <tr><td>645.578.634-34</td><td>SEVERINO RAMOS DE CARVALHO SILVA</td><td>170047</td><td>PB</td><td>157476</td></tr>
+        <tr><td>265.918.982-04</td><td>MARCUS GAUDENCIO BRITO PUREZA</td><td>13859</td><td>PA</td><td>12418</td></tr>
+        <tr><td>154.212.794-72</td><td>FLAVIO GOMES COUTINHO</td><td>169732</td><td>PB</td><td>157293</td></tr>
+        <tr><td>076.731.082-91</td><td>CLAUDIO GOMES DE SOUZA</td><td>90745</td><td>PA</td><td>84320</td></tr>
+        <tr><td>958.143.296-53</td><td>EDSON APARECIDO ROSA</td><td>228647</td><td>MG</td><td>208033</td></tr>
+        <tr><td>456.156.082-34</td><td>LUCIO ANDRE MALVEIRA DA SILVA</td><td>192784</td><td>AM</td><td>176557</td></tr>
+        <tr><td>748.046.006-63</td><td>RONALDO ALVARES DA SILVA</td><td>27421</td><td>MG</td><td>24216</td></tr>
+        <tr><td>061.079.071-49</td><td>ABADIA BERNARDES RODRIGUES</td><td>155361</td><td>GO</td><td>146466</td></tr>
+        <tr><td>781.922.001-59</td><td>ABADIA DOS REIS NASCIMENTO</td><td>30789</td><td>GO</td><td>30716</td></tr>
+      </table>
+
+      <h3 class="st">Collection Postman</h3>
+      <p>Disponível em <code class="il">api-boletins/postman/</code>:</p>
+      <ul>
+        <li><code class="il">BRBrasil-API-Boletins.postman_collection.json</code> — 28 requests em 3 grupos</li>
+        <li><code class="il">BRBrasil-API-Boletins.postman_environment.json</code> — variáveis de ambiente</li>
+      </ul>
+    </section>
+
+    <!-- 13. PENDÊNCIAS -->
+    <section id="pendencias">
+      <h2 class="st">13. Pendências para Homologação</h2>
+
+      <div class="alerta perigo">
+        <div class="at">Bloqueador crítico — GRANT INSERT na tabela autenticacao</div>
+        O usuário <code class="il">diego.sa.prestador</code> possui apenas permissão de <code class="il">SELECT</code> no banco. O INSERT de autenticidade falha silenciosamente, o que significa que PDFs gerados pela nova API <strong>não podem ser autenticados</strong> pelo endpoint <code class="il">/autenticar</code>. Isso inviabiliza a rastreabilidade dos documentos emitidos.
+        <br/><br/>
+        <strong>Ação necessária (DBA):</strong>
+        <code class="il">GRANT INSERT ON autenticacao TO diego.sa.prestador;</code>
+      </div>
+
+      <table style="margin-top:16px;">
+        <tr><th>Item</th><th>Status</th><th>Observação</th></tr>
+        <tr><td>Consulta por CPF</td><td><span class="ok">✅ Pronto</span></td><td>Testado com 13 CPFs reais</td></tr>
+        <tr><td>Consulta por CNPJ</td><td><span class="ok">✅ Pronto</span></td><td>Query implementada, aguarda dados de teste PJ</td></tr>
+        <tr><td>Geração de PDF</td><td><span class="ok">✅ Pronto</span></td><td>Encoding UTF-8 corrigido, sem duplicatas</td></tr>
+        <tr><td>Autenticação de PDFs legados</td><td><span class="ok">✅ Pronto</span></td><td>Consulta SELECT funciona normalmente</td></tr>
+        <tr><td>Persistência do controle (INSERT)</td><td><span class="nok">❌ Bloqueado</span></td><td>Aguarda GRANT INSERT do DBA</td></tr>
+        <tr><td>Autenticação de PDFs da nova API</td><td><span class="nok">❌ Bloqueado</span></td><td>Depende da persistência</td></tr>
+        <tr><td>Revisão negocial (Júlia)</td><td><span class="pen">⏳ Pendente</span></td><td>Analista estava de férias — pode haver ajustes nos campos expostos</td></tr>
+        <tr><td>Deploy em homologação</td><td><span class="pen">⏳ Pendente</span></td><td>Aguarda resolução dos itens acima</td></tr>
+        <tr><td>Desativação do bat.prf.gov.br</td><td><span class="pen">⏳ Pendente</span></td><td>Somente após validação em produção</td></tr>
+      </table>
+    </section>
+
+  </main>
+</div>
+
+<footer>
+  Chamado #2025124379 &mdash; API Boletins BRBrasil / PRF &mdash; DTIC / DIAP / CIA / CGGT &mdash; Manual gerado em 30/03/2026
+</footer>
+
+</body>
+</html>

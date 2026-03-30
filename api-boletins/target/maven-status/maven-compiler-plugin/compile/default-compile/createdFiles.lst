@@ -1,0 +1,6 @@
+br\gov\dprf\brbrasil\api\service\BoletimService$PdfResult.class
+br\gov\dprf\brbrasil\api\controller\BoletimController.class
+br\gov\dprf\brbrasil\api\service\BoletimService.class
+br\gov\dprf\brbrasil\api\ApiBoletinsApplication.class
+br\gov\dprf\brbrasil\api\model\OcorrenciaDTO.class
+br\gov\dprf\brbrasil\api\model\AutenticacaoResultDTO.class
